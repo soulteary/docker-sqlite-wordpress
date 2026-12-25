@@ -14,20 +14,27 @@ WordPress with SQLite, ready to use out of the box.
 - GHCR Page: https://github.com/soulteary/docker-sqlite-wordpress/pkgs/container/sqlite-wordpress
 - Uses the upstream PHP MySQL parser on all supported architectures.
 
-<!-- release-availability: published -->
-> **Available now:** `soulteary/sqlite-wordpress:2026.11.26-r1` bundles WordPress 7.1.5,
-> PHP 8.5.13/Apache and SQLite Database Integration 3.1.3. The repository Compose
-> file and pull examples use this verified immutable release. Back up the full
-> document root and SQLite database with WAL/SHM sidecars before upgrading.
-> Existing full-docroot volumes need a separate WordPress core update through
-> the normal updater. See [the changelog](CHANGELOG.md) for release history.
+<!-- release-availability: pending -->
+> **Release candidate:** `soulteary/sqlite-wordpress:2026.12.26-r1` updates SQLite
+> Database Integration on 64-bit PHP. Compose builds `sqlite-wordpress:main`
+> locally until both registries are verified. The pull examples below still
+> use the previous verified release.
 
 ## MySQL Parser
 
-The image bundles WordPress `7.1.5` on PHP 8.5/Apache and
-[`sqlite-database-integration`](https://github.com/WordPress/sqlite-database-integration)
-`v3.1.3`. Upstream removed the optional Rust extension `wp_mysql_parser` in
-3.1.2; all five supported platforms now use the PHP parser.
+The image bundles WordPress `7.1.5` on PHP 8.5/Apache and uses the PHP parser
+on all five platforms. The native Rust extension was removed upstream in 3.1.2.
+
+| Linux platform | SQLite Database Integration |
+| --- | --- |
+| amd64, arm64 | [`v3.2.1`](https://github.com/WordPress/sqlite-database-integration/releases/tag/v3.2.1) |
+| arm/v5, arm/v6, arm/v7 | [`v3.1.3`](https://github.com/WordPress/sqlite-database-integration/releases/tag/v3.1.3) |
+
+[Version 3.2 requires 64-bit PHP](https://github.com/WordPress/sqlite-database-integration/releases/tag/v3.2.0).
+The 32-bit ARM images keep the previous driver so existing sites can open
+their databases. Use a 64-bit image for the new regular expression functions
+and the 3.2.1 fixes. Check the version inside your container with
+`docker exec <container> printenv SQLITE_DATABASE_INTEGRATION_VERSION`.
 
 ## SQLite Diagnostics Page
 
@@ -288,7 +295,7 @@ fit for local development and many small or read-heavy sites, but MySQL or
 MariaDB may be more appropriate for workloads with sustained concurrent writes.
 Before production use, test the expected traffic, themes, plugins, scheduled
 jobs, and backup/restore procedure. See the upstream
-[`sqlite-database-integration` production and migration guidance](https://github.com/WordPress/sqlite-database-integration/blob/v3.1.3/packages/plugin-sqlite-database-integration/readme.txt)
+[`sqlite-database-integration` production and migration guidance](https://github.com/WordPress/sqlite-database-integration/blob/v3.2.1/packages/plugin-sqlite-database-integration/readme.txt)
 for the underlying compatibility boundary.
 
 ## Emergency Site URL Recovery Tool
@@ -599,7 +606,7 @@ local archive. The standard `Core_Upgrader` still performs the update and its
 normal checks; `wp-content` is never included in the archive.
 
 Stable versions that differ only by trailing
-zero components are treated as equivalent. For the pending 7.1.5 image, an offer for `7.1.5` resolves to
+zero components are treated as equivalent. For the 7.1.5 image, an offer for `7.1.5` resolves to
 `/usr/src/wordpress-upgrades/wordpress-7.1.5-no-content.zip`. Pre-release and
 non-numeric version offers are never redirected to a local package.
 

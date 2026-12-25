@@ -2,6 +2,33 @@
 
 ## [Unreleased]
 
+## [2026.12.26-r1] - 2026-12-26
+
+### Changed
+
+- Update amd64 and arm64 from SQLite Database Integration 3.1.3 to
+  [3.2.1](https://github.com/WordPress/sqlite-database-integration/releases/tag/v3.2.1).
+  This adds MySQL regular expression functions, improves binary dump imports,
+  and fixes literal `[` in `LIKE BINARY` and multi-table deletes with outer joins.
+  WordPress setup now skips SQLite storage initialization on `setup-config.php`.
+- Keep ARMv5, ARMv6 and ARMv7 on 3.1.3 because
+  [3.2 requires 64-bit PHP](https://github.com/WordPress/sqlite-database-integration/releases/tag/v3.2.0).
+  These images do not include the 3.2 features or fixes.
+- Refresh the official WordPress 7.1.5 / PHP 8.5.13 Apache image digest.
+  Verify the driver version, metadata and SQL behavior in platform smoke tests.
+
+### Upgrade
+
+- Back up the complete document root and SQLite directory, including
+  `db-path.php`, WAL and SHM files, before recreating the container.
+- The entrypoint refreshes the SQLite integration in existing volumes.
+  This release does not change the bundled WordPress core version.
+- For rollback, restore the matching backup and previous exact image.
+
+### Release status
+
+- Registry verification pending.
+
 ## [2026.11.26-r1] - 2026-11-26
 
 ### Changed

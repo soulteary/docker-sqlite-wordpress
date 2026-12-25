@@ -1,23 +1,39 @@
 # plugin: https://github.com/WordPress/sqlite-database-integration
-# SQLite Database Integration 3.1.3 uses its PHP parser on every platform.
-ARG IMAGE_VERSION=2026.11.26-r1
+ARG IMAGE_VERSION=2026.12.26-r1
 ARG IMAGE_REVISION=unknown
 ARG WORDPRESS_VERSION=7.1.5
 # Official multi-architecture digest; its image configuration identifies PHP 8.5.13.
-ARG WORDPRESS_IMAGE=wordpress:7.1.5-php8.5-apache@sha256:05feeed1131c96103154f7a7a405a983a5b65a197b812f68cade590d3189d1de
-ARG SQLITE_DATABASE_INTEGRATION_VERSION=3.1.3
-ARG SQLITE_DATABASE_INTEGRATION_COMMIT=f05c1f9eecf13ff2f387c4be8acf1ae3befaa537
+ARG WORDPRESS_IMAGE=wordpress:7.1.5-php8.5-apache@sha256:d06359ad3dd77b89e3f49f4ab633222b5367a81d63d4bdf02013b94442147674
+ARG SQLITE_DATABASE_INTEGRATION_VERSION=3.2.1
+ARG SQLITE_DATABASE_INTEGRATION_COMMIT=6f2eb496b557901d0da05dc8403e6a0e7fd3a944
+ARG SQLITE_DATABASE_INTEGRATION_32BIT_VERSION=3.1.3
+ARG SQLITE_DATABASE_INTEGRATION_32BIT_COMMIT=f05c1f9eecf13ff2f387c4be8acf1ae3befaa537
 # Compatibility metadata for the pinned ci-recipes validator, which requires
 # this field. No Rust toolchain is installed or used by this image.
 ARG RUST_TOOLCHAIN_VERSION=1.98.0
 
-# ---------- Stage 1: assemble plugin + resolve database symlink ----------
-FROM ${WORDPRESS_IMAGE} AS ext-builder
+# Select the same pins for the builder, image metadata and runtime. BuildKit
+# sets TARGETARCH=arm for all three 32-bit ARM variants (v5, v6 and v7).
+FROM ${WORDPRESS_IMAGE} AS sqlite-amd64
+ARG SQLITE_DATABASE_INTEGRATION_VERSION
+ARG SQLITE_DATABASE_INTEGRATION_COMMIT
+ENV SQLITE_DATABASE_INTEGRATION_VERSION=${SQLITE_DATABASE_INTEGRATION_VERSION} \
+    SQLITE_DATABASE_INTEGRATION_COMMIT=${SQLITE_DATABASE_INTEGRATION_COMMIT}
+
+FROM sqlite-amd64 AS sqlite-arm64
+
+# Upstream 3.2+ rejects 32-bit PHP before opening the database.
+FROM ${WORDPRESS_IMAGE} AS sqlite-arm
+ARG SQLITE_DATABASE_INTEGRATION_32BIT_VERSION
+ARG SQLITE_DATABASE_INTEGRATION_32BIT_COMMIT
+ENV SQLITE_DATABASE_INTEGRATION_VERSION=${SQLITE_DATABASE_INTEGRATION_32BIT_VERSION} \
+    SQLITE_DATABASE_INTEGRATION_COMMIT=${SQLITE_DATABASE_INTEGRATION_32BIT_COMMIT}
+
+# ---------- Assemble plugin + resolve database symlink ----------
+FROM sqlite-${TARGETARCH} AS ext-builder
 # Fail closed on vulnerable upstream PHP images.
 RUN php -r 'if (PHP_MAJOR_VERSION !== 8 || PHP_MINOR_VERSION !== 5 || version_compare(PHP_VERSION, "8.5.12", "<")) { fwrite(STDERR, "PHP 8.5.12+ required for CVE-2026-109618/109619\n"); exit(1); }'
 ARG WORDPRESS_VERSION
-ARG SQLITE_DATABASE_INTEGRATION_VERSION
-ARG SQLITE_DATABASE_INTEGRATION_COMMIT
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -47,20 +63,20 @@ RUN package_root="$(mktemp -d)" && \
     rm -rf "${package_root}"
 
 # Fetch the pinned monorepo and materialize the plugin database symlink.
-RUN git init /src && \
+RUN test -n "${SQLITE_DATABASE_INTEGRATION_COMMIT}" && \
+    git init /src && \
     git -C /src remote add origin https://github.com/WordPress/sqlite-database-integration.git && \
     git -C /src fetch --depth 1 origin "${SQLITE_DATABASE_INTEGRATION_COMMIT}" && \
     git -C /src checkout --detach FETCH_HEAD && \
     test "$(git -C /src rev-parse HEAD)" = "${SQLITE_DATABASE_INTEGRATION_COMMIT}" && \
-    grep -Eq "^Stable tag:[[:space:]]+${SQLITE_DATABASE_INTEGRATION_VERSION}$" \
-      /src/packages/plugin-sqlite-database-integration/readme.txt && \
+    test "$(awk '/^Stable tag:/ {print $3}' /src/packages/plugin-sqlite-database-integration/readme.txt)" = "${SQLITE_DATABASE_INTEGRATION_VERSION}" && \
     cp -R /src/packages/plugin-sqlite-database-integration /plugin && \
     rm /plugin/wp-includes/database && \
     cp -R /src/packages/mysql-on-sqlite/src /plugin/wp-includes/database && \
     rm -rf /plugin/composer.json /plugin/vendor /plugin/node_modules
 
-# ---------- Stage 2: final WordPress + SQLite runtime image ----------
-FROM ${WORDPRESS_IMAGE}
+# ---------- Final WordPress + SQLite runtime image ----------
+FROM sqlite-${TARGETARCH}
 # Verify the actual final runtime version.
 RUN php -r 'if (PHP_MAJOR_VERSION !== 8 || PHP_MINOR_VERSION !== 5 || version_compare(PHP_VERSION, "8.5.12", "<")) { fwrite(STDERR, "PHP 8.5.12+ required for CVE-2026-109618/109619\n"); exit(1); }'
 # Defense in depth; not a substitute for the PHP patch.
@@ -69,7 +85,6 @@ RUN printf '%s\n' 'upload_max_filesize=32M' 'post_max_size=40M' > /usr/local/etc
 ARG IMAGE_VERSION
 ARG IMAGE_REVISION
 ARG WORDPRESS_VERSION
-ARG SQLITE_DATABASE_INTEGRATION_VERSION
 LABEL org.opencontainers.image.authors="soulteary@gmail.com" \
       org.opencontainers.image.source="https://github.com/soulteary/docker-sqlite-wordpress" \
       org.opencontainers.image.title="Docker SQLite WordPress" \
@@ -78,13 +93,12 @@ LABEL org.opencontainers.image.authors="soulteary@gmail.com" \
       org.opencontainers.image.revision="${IMAGE_REVISION}" \
       org.opencontainers.image.licenses="Apache-2.0 AND GPL-2.0-or-later" \
       org.opencontainers.image.base.name="docker.io/library/wordpress:7.1.5-php8.5-apache" \
-      org.opencontainers.image.base.digest="sha256:05feeed1131c96103154f7a7a405a983a5b65a197b812f68cade590d3189d1de" \
+      org.opencontainers.image.base.digest="sha256:d06359ad3dd77b89e3f49f4ab633222b5367a81d63d4bdf02013b94442147674" \
       io.soulteary.wordpress.version="${WORDPRESS_VERSION}" \
       io.soulteary.sqlite-integration.version="${SQLITE_DATABASE_INTEGRATION_VERSION}"
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ENV WORDPRESS_PREPARE_DIR=/usr/src/wordpress
-ENV SQLITE_DATABASE_INTEGRATION_VERSION=${SQLITE_DATABASE_INTEGRATION_VERSION}
 
 # details: https://soulteary.com/2024/04/21/wordpress-sqlite-docker-image-packaging-details.html
 COPY --from=ext-builder /plugin ${WORDPRESS_PREPARE_DIR}/wp-content/mu-plugins/sqlite-database-integration
@@ -177,6 +191,7 @@ RUN mv "${WORDPRESS_PREPARE_DIR}/wp-content/mu-plugins/sqlite-database-integrati
 # placeholder must have been replaced so it never falls back to the wrong
 # `plugins/` path (see #478).
 RUN test -f "${WORDPRESS_PREPARE_DIR}/wp-content/mu-plugins/sqlite-database-integration/wp-includes/sqlite/db.php" && \
+    php -r 'require "/usr/src/wordpress/wp-content/mu-plugins/sqlite-database-integration/wp-includes/database/version.php"; if (SQLITE_DRIVER_VERSION !== getenv("SQLITE_DATABASE_INTEGRATION_VERSION") || (PHP_INT_SIZE < 8 && version_compare(SQLITE_DRIVER_VERSION, "3.2.0", ">="))) { throw new RuntimeException("Incompatible SQLite driver " . SQLITE_DRIVER_VERSION); }' && \
     test -f "${WORDPRESS_PREPARE_DIR}/wp-content/mu-plugins/sqlite-database-integration/wp-includes/database/load.php" && \
     test -f "${WORDPRESS_PREPARE_DIR}/wp-content/mu-plugins/sqlite-database-integration/integrations/query-monitor/boot.php" && \
     test -f "${WORDPRESS_PREPARE_DIR}/wp-content/mu-plugins/sqlite-local-core-update.php" && \
