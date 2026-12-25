@@ -31,7 +31,11 @@
 
 ### Release status
 
-- Registry verification pending.
+- Docker Hub and GHCR publish the same five-platform index at
+  `sha256:783668c3c6586e00cd310599d912b6dfc8cfb0cec6b88d3ff13beaf48020d87e`.
+- [Release verification](https://github.com/soulteary/docker-sqlite-wordpress/actions/runs/51842237880) checked the SPDX SBOM and SLSA provenance for each platform and verified both signatures.
+- [Alias promotion](https://github.com/soulteary/docker-sqlite-wordpress/actions/runs/51842741932) updated `2026.12.26` and `latest` in both registries.
+- Image source [`d4febde74549`](https://github.com/soulteary/docker-sqlite-wordpress/commit/d4febde7454936b87e14a57271c3221c3958df23).
 
 ## [2026.12.26-r1] - 2026-12-26
 
