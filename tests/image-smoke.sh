@@ -21,6 +21,45 @@ if [[ "${actual_debian_arch}" != "${expected_debian_arch}" ]]; then
 	exit 1
 fi
 
+# Make sure the manifest's platform selects the matching driver and metadata.
+version_arg=SQLITE_DATABASE_INTEGRATION_VERSION
+if [[ "${platform}" == linux/arm/* ]]; then
+	version_arg=SQLITE_DATABASE_INTEGRATION_32BIT_VERSION
+fi
+expected_driver="$(awk -F= -v key="ARG ${version_arg}" '$1 == key {print $2}' "${repo_root}/Dockerfile")"
+driver_label="$(docker image inspect --format '{{ index .Config.Labels "io.soulteary.sqlite-integration.version" }}' "${image}")"
+if [[ -z "${expected_driver}" || "${driver_label}" != "${expected_driver}" ]]; then
+	echo "expected SQLite Integration ${expected_driver}, got ${driver_label} for ${platform}" >&2
+	exit 1
+fi
+
+docker run --rm -i --platform "${platform}" --entrypoint php \
+	--env "EXPECTED_DRIVER=${expected_driver}" "${image}" <<'PHP'
+<?php
+require '/usr/src/wordpress/wp-content/mu-plugins/sqlite-database-integration/wp-includes/database/load.php';
+if (SQLITE_DRIVER_VERSION !== getenv('EXPECTED_DRIVER') || SQLITE_DRIVER_VERSION !== getenv('SQLITE_DATABASE_INTEGRATION_VERSION')) {
+    throw new RuntimeException('Packaged SQLite driver and image metadata differ');
+}
+$db = new WP_MySQL_On_SQLite('mysql-on-sqlite:path=:memory:;dbname=wp');
+$db->exec('CREATE TABLE sample (id INT PRIMARY KEY, value VARCHAR(20))');
+$db->exec("INSERT INTO sample VALUES (1, 'original')");
+$db->exec("UPDATE sample SET value = 'updated' WHERE id = 1");
+if ($db->query('SELECT value FROM sample WHERE id = 1')->fetchColumn() !== 'updated') {
+    throw new RuntimeException('SQLite update failed');
+}
+$db->exec('DELETE FROM sample WHERE id = 1');
+if ((int) $db->query('SELECT COUNT(*) FROM sample')->fetchColumn() !== 0) {
+    throw new RuntimeException('SQLite delete failed');
+}
+if (PHP_INT_SIZE === 8) {
+    if ((int) $db->query("SELECT 'a[b]' LIKE BINARY 'a[b]'")->fetchColumn() !== 1
+        || $db->query("SELECT REGEXP_SUBSTR('abc123', '[0-9]+')")->fetchColumn() !== '123') {
+        throw new RuntimeException('SQLite 3.2 pattern matching failed');
+    }
+}
+printf("Verified SQLite Database Integration %s on %d-bit PHP\n", SQLITE_DRIVER_VERSION, PHP_INT_SIZE * 8);
+PHP
+
 # Verify the packaged runtime rather than relying only on the build guard.
 docker run --rm --platform "${platform}" --entrypoint php "${image}" -r '
   if (PHP_MAJOR_VERSION !== 8 || PHP_MINOR_VERSION !== 5 || version_compare(PHP_VERSION, "8.5.12", "<")) {

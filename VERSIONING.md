@@ -62,7 +62,11 @@ Component versions remain visible independently:
 - `WORDPRESS_VERSION` and the pinned official WordPress base image identify the
   WordPress/PHP runtime.
 - `SQLITE_DATABASE_INTEGRATION_VERSION` and
-  `SQLITE_DATABASE_INTEGRATION_COMMIT` identify SQLite Database Integration.
+  `SQLITE_DATABASE_INTEGRATION_COMMIT` identify SQLite Database Integration
+  for amd64 and arm64. The corresponding `SQLITE_DATABASE_INTEGRATION_32BIT_VERSION`
+  and `SQLITE_DATABASE_INTEGRATION_32BIT_COMMIT` pins apply to ARMv5/v6/v7.
+  Each image reports its actual version in `io.soulteary.sqlite-integration.version`
+  and the `SQLITE_DATABASE_INTEGRATION_VERSION` environment variable.
 - OCI `org.opencontainers.image.version` identifies the CalVer image release.
 - OCI `org.opencontainers.image.revision` identifies the source commit.
 - OCI base/component annotations and the generated SBOM describe the remaining
