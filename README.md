@@ -4,22 +4,24 @@
 
 WordPress with SQLite, ready to use out of the box.
 
-> **Published release:** [`2026.12.26-r1`](https://github.com/soulteary/docker-sqlite-wordpress/releases/tag/2026.12.26-r1)
+> **Published release:** [`2026.12.26-r2`](https://github.com/soulteary/docker-sqlite-wordpress/releases/tag/2026.12.26-r2)
 > is available from Docker Hub and GHCR with the same five-platform index.
-> Both registries passed [signature, SBOM and provenance verification](https://github.com/soulteary/docker-sqlite-wordpress/actions/runs/51839103782).
+> Both registries passed [signature, SBOM and provenance verification](https://github.com/soulteary/docker-sqlite-wordpress/actions/runs/51842237880).
 > Pin the index digest for reproducible deployments.
-> `sha256:18fbb505736ac73e83022d3aa3fa8b813f4de277cba2cc917d763ccd4aaccb40`
+> `sha256:783668c3c6586e00cd310599d912b6dfc8cfb0cec6b88d3ff13beaf48020d87e`
 
 - Based on [official image](https://hub.docker.com/_/wordpress), Easier and more sustainable solution.
 - DockerHub Page: https://hub.docker.com/r/soulteary/sqlite-wordpress
 - GHCR Page: https://github.com/soulteary/docker-sqlite-wordpress/pkgs/container/sqlite-wordpress
 - Uses the upstream PHP MySQL parser on all supported architectures.
 
-<!-- release-availability: pending -->
-> **Release candidate:** `soulteary/sqlite-wordpress:2026.12.26-r2` fixes the first
-> migration of legacy `.ht.sqlite.php` databases. Compose builds the local
-> candidate until registry verification finishes. Pull examples still refer to
-> the previous release. Back up your complete site and database before upgrading.
+<!-- release-availability: published -->
+> **Available now:** `soulteary/sqlite-wordpress:2026.12.26-r2` fixes the first
+> migration of `.ht.sqlite.php` databases. It bundles WordPress 7.1.5 and
+> PHP 8.5.13/Apache with SQLite Database Integration 3.2.1 on 64-bit PHP
+> and 3.1.3 on 32-bit ARM. Back up the full site and active SQLite directory,
+> including `db-path.php` and WAL/SHM files, before recreating the container.
+> See [the changelog](CHANGELOG.md) for upgrade and rollback details.
 
 > **Upgrading a legacy site?** If you have `.ht.sqlite.php`, read the
 > [legacy database warning](#legacy-database-check) before starting this image.
@@ -85,11 +87,11 @@ reproducible deployments:
 # Docker Hub: use latest
 docker pull soulteary/sqlite-wordpress
 # Docker Hub: use an immutable release
-docker pull soulteary/sqlite-wordpress:2026.12.26-r1
+docker pull soulteary/sqlite-wordpress:2026.12.26-r2
 # GHCR: use latest
 docker pull ghcr.io/soulteary/sqlite-wordpress:latest
 # GHCR: use an immutable release
-docker pull ghcr.io/soulteary/sqlite-wordpress:2026.12.26-r1
+docker pull ghcr.io/soulteary/sqlite-wordpress:2026.12.26-r2
 ```
 
 Launch the published image on port `8080`:
@@ -97,7 +99,7 @@ Launch the published image on port `8080`:
 ```bash
 docker run --rm -it -p 127.0.0.1:8080:80 \
   -v "$(pwd)/wordpress:/var/www/html" \
-  soulteary/sqlite-wordpress:2026.12.26-r1
+  soulteary/sqlite-wordpress:2026.12.26-r2
 ```
 
 You can also use Docker Compose to start WordPress:
@@ -106,7 +108,7 @@ You can also use Docker Compose to start WordPress:
 services:
 
   wordpress:
-    image: soulteary/sqlite-wordpress:2026.12.26-r1
+    image: soulteary/sqlite-wordpress:2026.12.26-r2
     restart: always
     ports:
       # Safe local default. Change this only when intentionally publishing the
@@ -384,7 +386,7 @@ chmod 600 secrets/site-url-update-token
 services:
 
   wordpress:
-    image: soulteary/sqlite-wordpress:2026.12.26-r1
+    image: soulteary/sqlite-wordpress:2026.12.26-r2
     ports:
       - 127.0.0.1:8080:80
     environment:
@@ -414,7 +416,7 @@ export WORDPRESS_SITE_URL_UPDATE_PASSWORD="$(openssl rand -base64 24)"
 services:
 
   wordpress:
-    image: soulteary/sqlite-wordpress:2026.12.26-r1
+    image: soulteary/sqlite-wordpress:2026.12.26-r2
     ports:
       - 127.0.0.1:8080:80
     environment:
@@ -442,7 +444,7 @@ docker run --rm -it \
   --volume "$(pwd)/secrets/site-url-update-token:/run/secrets/site-url-update-token:ro" \
   --env WORDPRESS_SITE_URL_UPDATE_TOOL_ENABLED=true \
   --env WORDPRESS_SITE_URL_UPDATE_TOKEN_FILE=/run/secrets/site-url-update-token \
-  soulteary/sqlite-wordpress:2026.12.26-r1
+  soulteary/sqlite-wordpress:2026.12.26-r2
 ```
 
 For PASSWORD, export a fresh value and pass only the variable name so the shell
@@ -456,7 +458,7 @@ docker run --rm -it \
   --volume "$(pwd)/wordpress:/var/www/html" \
   --env WORDPRESS_SITE_URL_UPDATE_TOOL_ENABLED=true \
   --env WORDPRESS_SITE_URL_UPDATE_PASSWORD \
-  soulteary/sqlite-wordpress:2026.12.26-r1
+  soulteary/sqlite-wordpress:2026.12.26-r2
 ```
 
 After the update, stop this temporary container and start the normal deployment
@@ -685,7 +687,7 @@ docker run --rm --user 0:0 \
   --mount type=bind,source="$(pwd)/wordpress",target=/source,readonly \
   --mount type=bind,source="$(pwd)/backups",target=/backup \
   --env "BACKUP_NAME=${backup_name}" \
-  soulteary/sqlite-wordpress:2026.12.26-r1 \
+  soulteary/sqlite-wordpress:2026.12.26-r2 \
   -Eeuo pipefail -c '
     [[ -n "${BACKUP_NAME}" && "${BACKUP_NAME}" != */* ]]
     archive="/backup/${BACKUP_NAME}"
@@ -720,7 +722,7 @@ docker run --rm --user 0:0 \
   --mount "type=volume,source=${wordpress_volume},target=/source,readonly" \
   --mount type=bind,source="$(pwd)/backups",target=/backup \
   --env "BACKUP_NAME=${backup_name}" \
-  soulteary/sqlite-wordpress:2026.12.26-r1 \
+  soulteary/sqlite-wordpress:2026.12.26-r2 \
   -Eeuo pipefail -c '
     [[ -n "${BACKUP_NAME}" && "${BACKUP_NAME}" != */* ]]
     archive="/backup/${BACKUP_NAME}"
@@ -753,7 +755,7 @@ docker run --rm --user 0:0 \
   --mount type=bind,source="$(pwd)/wordpress",target=/source \
   --mount type=bind,source="$(pwd)/backups",target=/backup,readonly \
   --env "BACKUP_NAME=${backup_name}" \
-  soulteary/sqlite-wordpress:2026.12.26-r1 \
+  soulteary/sqlite-wordpress:2026.12.26-r2 \
   -Eeuo pipefail -c '
     [[ -n "${BACKUP_NAME}" && "${BACKUP_NAME}" != */* ]]
     archive="/backup/${BACKUP_NAME}"
@@ -791,7 +793,7 @@ docker run --rm --user 0:0 \
   --mount "type=volume,source=${wordpress_volume},target=/source" \
   --mount type=bind,source="$(pwd)/backups",target=/backup,readonly \
   --env "BACKUP_NAME=${backup_name}" \
-  soulteary/sqlite-wordpress:2026.12.26-r1 \
+  soulteary/sqlite-wordpress:2026.12.26-r2 \
   -Eeuo pipefail -c '
     [[ -n "${BACKUP_NAME}" && "${BACKUP_NAME}" != */* ]]
     archive="/backup/${BACKUP_NAME}"
