@@ -2,6 +2,37 @@
 
 ## [Unreleased]
 
+## [2026.12.26-r2] - 2026-12-26
+
+### Fixed
+
+- Stop creating an empty `.ht.sqlite` in the image and on startup. During
+  first migration this file could take precedence over a site's existing
+  `.ht.sqlite.php` and make WordPress show the installer.
+- Exercise both legacy filenames through the actual entrypoint twice.
+  Install an isolated WordPress site for runtime and recovery checks and
+  require explicit completion markers. An installation redirect can otherwise
+  end a PHP test early with a successful exit code.
+- Check the driver pins for both PHP widths, run image tests when any smoke
+  fixture changes, and clarify diagnostics, external database backups and
+  Compose recovery examples.
+
+### Upgrade
+
+- Stop the site and back up the full document root, the active database
+  directory, `db-path.php` and WAL/SHM files, including any external mounts.
+- If an earlier upgrade already opened an empty database, preserve all files.
+  Do not run the installer. Check the path record and site content on a copy.
+  This update prevents the initial conflict and does not merge databases or
+  override an existing valid path. Roll back only with a known working image
+  and its matching backup.
+- WordPress 7.1.5, PHP 8.5.13 and the SQLite integration versions are unchanged
+  from r1 (3.2.1 on amd64/arm64, 3.1.3 on ARMv5/v6/v7).
+
+### Release status
+
+- Registry verification pending.
+
 ## [2026.12.26-r1] - 2026-12-26
 
 ### Changed

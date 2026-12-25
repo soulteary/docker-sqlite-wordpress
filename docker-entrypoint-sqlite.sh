@@ -221,9 +221,9 @@ if [ -d "$src_content" ] && [ -d "$DOCROOT" ]; then
 		done
 	fi
 
-	# SQLite needs a writable directory for the database file.
+	# Let the driver select or create the database. A new .ht.sqlite here
+	# would take precedence over a persisted .ht.sqlite.php during migration.
 	mkdir -p "$dst_content/database"
-	[ -e "$dst_content/database/.ht.sqlite" ] || : > "$dst_content/database/.ht.sqlite"
 
 	# A successful recovery request creates a persistent one-shot latch beside the
 	# SQLite database. Keep it while the exact enable switch remains active so a
@@ -269,7 +269,6 @@ if [ -d "$src_content" ] && [ -d "$DOCROOT" ]; then
 	fi
 	chmod 644 "${managed_root_files[@]/#/${DOCROOT}/}" 2>/dev/null || true
 	chmod 755 "$dst_content/database" 2>/dev/null || true
-	chmod 640 "$dst_content/database/.ht.sqlite" 2>/dev/null || true
 fi
 
 exec "$@"

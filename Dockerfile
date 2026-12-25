@@ -1,5 +1,5 @@
 # plugin: https://github.com/WordPress/sqlite-database-integration
-ARG IMAGE_VERSION=2026.12.26-r1
+ARG IMAGE_VERSION=2026.12.26-r2
 ARG IMAGE_REVISION=unknown
 ARG WORDPRESS_VERSION=7.1.5
 # Official multi-architecture digest; its image configuration identifies PHP 8.5.13.
@@ -165,10 +165,8 @@ RUN mv "${WORDPRESS_PREPARE_DIR}/wp-content/mu-plugins/sqlite-database-integrati
              "${WORDPRESS_PREPARE_DIR}/wp-content/themes" \
              "${WORDPRESS_PREPARE_DIR}/wp-content/uploads" \
              "${WORDPRESS_PREPARE_DIR}/wp-content/upgrade" && \
-    touch "${WORDPRESS_PREPARE_DIR}/wp-content/database/.ht.sqlite" && \
     chown -R www-data:www-data "${WORDPRESS_PREPARE_DIR}/wp-content" && \
     find "${WORDPRESS_PREPARE_DIR}/wp-content" -type d -exec chmod 755 {} + && \
-    chmod 640 "${WORDPRESS_PREPARE_DIR}/wp-content/database/.ht.sqlite" && \
     core_package="/usr/src/wordpress-upgrades/wordpress-${WORDPRESS_VERSION}-no-content.zip" && \
     core_package_sha256="$(cat "${core_package}.sha256")" && \
     test "$(printf '%s' "${core_package_sha256}" | wc -c)" -eq 64 && \

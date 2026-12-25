@@ -1,7 +1,7 @@
 services:
 
   wordpress:
-    image: soulteary/sqlite-wordpress:2026.12.26-r1
+    image: sqlite-wordpress:main
     build:
       context: .
     restart: always
@@ -34,17 +34,20 @@ services:
       # through Compose; leave it absent to use Settings -> Page Performance.
       # WORDPRESS_PAGE_PERFORMANCE_ENABLED: "true"
 
-      # TOKEN_FILE is preferred for shared or internet-reachable hosts. Uncomment
-      # this line and the service/top-level secrets blocks below. Leave PASSWORD
-      # unset or empty: TOKEN_FILE and PASSWORD are mutually exclusive.
+      # For file-based recovery, uncomment the chosen tool's TOKEN_FILE and
+      # its matching entries in both secrets blocks. Leave that tool's PASSWORD
+      # empty and enable only the tool needed for this recovery.
       # WORDPRESS_SITE_URL_UPDATE_TOKEN_FILE: /run/secrets/site-url-update-token
       # WORDPRESS_USER_PASSWORD_RESET_TOKEN_FILE: /run/secrets/user-password-reset-token
     # secrets:
     #   - site-url-update-token
+    #   - user-password-reset-token
     volumes:
       - ./wordpress:/var/www/html
 
-# Preferred TOKEN_FILE definition:
+# Use a separate file for each recovery tool.
 # secrets:
 #   site-url-update-token:
 #     file: ./secrets/site-url-update-token
+#   user-password-reset-token:
+#     file: ./secrets/user-password-reset-token

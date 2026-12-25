@@ -164,6 +164,26 @@ if [[ ! "${release_version}" =~ ^[0-9]{4}\.(0[1-9]|1[0-2])\.(0[1-9]|[12][0-9]|3[
 	failures=$((failures + 1))
 fi
 
+# The release validator checks the standard pin. Also check the ARM32
+# pin and the version shown to users of each platform.
+for width in 64 32; do
+	prefix=SQLITE_DATABASE_INTEGRATION
+	platforms='amd64, arm64'
+	if [[ "${width}" == 32 ]]; then
+		prefix+=_32BIT
+		platforms='arm/v5, arm/v6, arm/v7'
+	fi
+	version="$(awk -F= -v key="ARG ${prefix}_VERSION" '$1 == key {print $2}' Dockerfile)"
+	commit="$(awk -F= -v key="ARG ${prefix}_COMMIT" '$1 == key {print $2}' Dockerfile)"
+	if [[ ! "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || ! "${commit}" =~ ^[0-9a-f]{40}$ ]]; then
+		echo "Invalid ${width}-bit SQLite integration pin" >&2
+		failures=$((failures + 1))
+	elif ! grep -Fq "| ${platforms} | [\`v${version}\`](https://github.com/WordPress/sqlite-database-integration/releases/tag/v${version}) |" README.md; then
+		echo "README.md has the wrong SQLite version for ${platforms}" >&2
+		failures=$((failures + 1))
+	fi
+done
+
 for release_doc in CONTRIBUTING.md RELEASING.md; do
 	if ! grep -Fq "ci-recipes docker-sqlite-wordpress validate-release ${release_version}" "${release_doc}"; then
 		echo "${release_doc} does not use image release ${release_version}" >&2

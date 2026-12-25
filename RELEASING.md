@@ -32,16 +32,15 @@ tag protection remains the authoritative control.
 2. Update the pinned WordPress base digest, `WORDPRESS_VERSION`, SQLite
    Integration pins for both PHP widths, README, Compose and `CHANGELOG.md` in a
    release pull request. Do not change an already published exact tag.
-3. Run the local release checks:
+3. Run the [repository tests](CONTRIBUTING.md#repository-tests) and verify
+   the base image digest against the registry.
 
    ```bash
-   bash tests/test-entrypoint-reconcile.sh
-   php tests/test-sqlite-local-core-update.php
-   php tests/test-sqlite-select-id-key-fix.php
-   php tests/test-tool-update-site-url.php
-   php tests/test-tool-reset-user-password.php
+   set -e
+   for test_file in tests/test-*.sh; do bash "$test_file"; done
+   for test_file in tests/test-*.php; do php "$test_file"; done
    go install github.com/soulteary/ci-recipes/cmd/ci-recipes@83ccd6f83d7e7ef40f5d6faf2e11960f1de74a78
-   ci-recipes docker-sqlite-wordpress validate-release 2026.12.26-r1
+   ci-recipes docker-sqlite-wordpress validate-release 2026.12.26-r2 --verify-upstream
    ```
 
 4. Let pull-request CI test amd64, native arm64, and the 32-bit ARM pure-PHP
@@ -57,7 +56,7 @@ Publish from the GitHub Releases page after the release pull request is merged
 and `main` CI succeeds:
 
 1. Open **Releases → Draft a new release**.
-2. Enter `2026.12.26-r1` in **Choose a tag**, choose **Create new tag**, and
+2. Enter `2026.12.26-r2` in **Choose a tag**, choose **Create new tag**, and
    target the current `main` branch.
 3. Generate and review the release notes, then select **Publish release**.
 
@@ -74,8 +73,8 @@ Manual dispatch remains the explicit operator path described below.
 The `Release` workflow builds each runtime platform once and publishes the same
 manifest digest to Docker Hub and GHCR under the immutable exact tag:
 
-- `soulteary/sqlite-wordpress:2026.12.26-r1`
-- `ghcr.io/soulteary/sqlite-wordpress:2026.12.26-r1`
+- `soulteary/sqlite-wordpress:2026.12.26-r2`
+- `ghcr.io/soulteary/sqlite-wordpress:2026.12.26-r2`
 
 BuildKit emits an SPDX SBOM and maximum-mode SLSA provenance for each platform.
 The merged index receives OCI version, source, revision, and license
@@ -136,17 +135,25 @@ manifest; an additional valid signature referrer does not change its digest.
 Set the exact tag once for all commands:
 
 ```bash
-release=2026.12.26-r1
+release=2026.12.26-r2
 ```
 
-1. Confirm both registries expose the same five runtime platforms, SBOM, and
-   provenance attestations:
+1. With `origin` pointing to the release repository, fetch the remote tag
+   and resolve its commit. Check the OCI revision, five runtime platforms,
+   SBOM and provenance in both registries. The revision check uses `jq`.
 
    ```bash
-   docker buildx imagetools inspect "soulteary/sqlite-wordpress:${release}"
-   docker buildx imagetools inspect "ghcr.io/soulteary/sqlite-wordpress:${release}"
-   docker buildx imagetools inspect "soulteary/sqlite-wordpress:${release}" --format '{{ json .SBOM }}'
-   docker buildx imagetools inspect "soulteary/sqlite-wordpress:${release}" --format '{{ json .Provenance }}'
+   set -eo pipefail
+   git fetch --no-tags origin "refs/tags/${release}"
+   source_sha="$(git rev-parse --verify 'FETCH_HEAD^{commit}')"
+   for repo in soulteary/sqlite-wordpress ghcr.io/soulteary/sqlite-wordpress; do
+     image="${repo}:${release}"
+     docker buildx imagetools inspect --raw "$image" |
+       jq -e --arg sha "$source_sha" '.annotations["org.opencontainers.image.revision"] == $sha'
+     docker buildx imagetools inspect "$image"
+     docker buildx imagetools inspect "$image" --format '{{ json .SBOM }}'
+     docker buildx imagetools inspect "$image" --format '{{ json .Provenance }}'
+   done
    ```
 
 2. Verify the keyless signatures with the workflow identity and GitHub OIDC
@@ -181,8 +188,8 @@ release=2026.12.26-r1
 4. If the release pull request carried the `release-availability: pending`
    README marker and local-build Compose configuration, open a documentation
    follow-up that removes the marker and switches Compose to the exact published
-   tag only after the registry availability gate confirms that the Git tag exists
-   and Docker Hub and GHCR expose the same manifest digest.
+   tag only after step 1 confirms the tag and source revision and the registry
+   check in step 3 confirms matching Docker Hub and GHCR manifest digests.
 
 Never force-push, delete, or retarget a published release tag. If anything in
 the image or its evidence must change, publish a new CalVer revision. Rerun a
