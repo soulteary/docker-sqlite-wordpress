@@ -119,7 +119,8 @@ done
 test ! -L "${dst_content}/mu-plugins/sqlite-database-integration-loader.php"
 grep -Fxq 'outside loader must remain unchanged' "${fixture_root}/outside-loader"
 
-test -f "${dst_content}/database/.ht.sqlite"
+test -d "${dst_content}/database"
+test ! -e "${dst_content}/database/.ht.sqlite"
 test ! -e "${recovery_state_file}"
 test ! -e "${recovery_lock_file}"
 test ! -e "${password_state_file}"

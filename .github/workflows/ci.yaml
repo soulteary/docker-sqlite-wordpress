@@ -77,9 +77,7 @@ jobs:
               plugins \
               tool-reset-user-password.php \
               tool-update-site-url.php \
-              tests/image-smoke.sh \
-              tests/image-smoke-user-password.php \
-              tests/image-smoke-site-url.php; then
+              'tests/image-smoke*'; then
             image_changed=false
           fi
           echo "image_changed=${image_changed}" >> "${GITHUB_OUTPUT}"
