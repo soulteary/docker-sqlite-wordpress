@@ -58,3 +58,13 @@ Save the file as `docker-compose.yml` and then execute `docker compose up`, then
 ![](.github/ready-to-use.jpg)
 
 Use the quick 1-minute initial installation, enjoy.
+
+## IDE support: WordPress stubs
+
+Only `wp-content` (`./app`) is mounted from the container, so WordPress core is not on the host and your IDE won't know WordPress functions, classes and hooks. Install the [WordPress stubs](https://github.com/php-stubs/wordpress-stubs) (a dev dependency in `composer.json`) once after cloning:
+
+```bash
+composer install
+```
+
+This puts the stubs in `vendor/` (ignored by git), where PHP language servers such as PHP Tools or Intelephense pick them up automatically. Reload the VS Code window if they are not detected right away. When the image moves to a new WordPress version, run `composer update` to keep the stubs in sync.
