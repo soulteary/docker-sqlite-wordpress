@@ -5,7 +5,7 @@ networks:
     driver: bridge
 services:
 
-  wp:
+  wordpress:
     container_name: ${PROJECT}
     #image: soulteary/sqlite-wordpress:latest
     build:
