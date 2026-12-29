@@ -1,6 +1,23 @@
-wordpress
-.env
-vendor
-composer.lock
-logs
-app
+/wordpress/
+/.env
+/vendor/
+/composer.lock
+/logs/
+
+# --- app/ (wp-content): ignore everything, whitelist our own code ---
+# Database, uploads, mu-plugins, db.php, bundled themes/plugins, caches,
+# languages etc. are all created by WordPress or the image.
+/app/*
+!/app/themes/
+/app/themes/*
+!/app/plugins/
+/app/plugins/*
+
+# Whitelist your own theme(s) and plugin(s) here:
+# !/app/themes/my-theme/
+# !/app/plugins/my-plugin/
+
+# build artefacts and junk inside our own code
+node_modules/
+*.log
+.DS_Store

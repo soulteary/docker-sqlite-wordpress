@@ -68,3 +68,16 @@ composer install
 ```
 
 This puts the stubs in `vendor/` (ignored by git), where PHP language servers such as PHP Tools or Intelephense pick them up automatically. Reload the VS Code window if they are not detected right away. When the image moves to a new WordPress version, run `composer update` to keep the stubs in sync.
+
+## Version control: what is tracked in `app/`
+
+`./app` is mounted as `wp-content`, and WordPress fills it with things that don't belong in git: the SQLite database (`app/database/.ht.sqlite`, which holds the whole site including user accounts), uploads, `db.php`, the SQLite plugin in `mu-plugins`, bundled themes and plugins, caches and translations.
+
+`.gitignore` therefore ignores everything in `app/` and only tracks what you whitelist. To track your own theme or plugin, add it to `.gitignore`:
+
+```gitignore
+!/app/themes/my-theme/
+!/app/plugins/my-plugin/
+```
+
+`node_modules/` and `*.log` stay ignored inside whitelisted folders too.
