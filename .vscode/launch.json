@@ -1,0 +1,18 @@
+{
+  // Requires the "PHP Debug" extension (xdebug.php-debug).
+  // Start "Listen for Xdebug", then load http://localhost:8080.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Listen for Xdebug",
+      "type": "php",
+      "request": "launch",
+      "port": 9003,
+      "pathMappings": {
+        // ./app on the host is mounted as wp-content in the container
+        "/var/www/html/wp-content": "${workspaceFolder}/app"
+      },
+      "log": false
+    }
+  ]
+}
