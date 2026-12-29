@@ -4,21 +4,19 @@ networks:
     name: ${PROJECT}
     driver: bridge
 services:
+
   wp:
+    container_name: ${PROJECT}
     #image: soulteary/sqlite-wordpress:latest
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: ${PROJECT}
-    environment:
-      WORDPRESS_DB_HOST: db
-      WORDPRESS_DB_USER: wordpress
-      WORDPRESS_DB_PASSWORD: wordpress
-      WORDPRESS_DB_NAME: wordpress
+    ports:
+      - 8080:80
+    extra_hosts:
+      # lets Xdebug reach the IDE on the host (needed on Linux)
+      - host.docker.internal:host-gateway
     volumes:
       - ./app:/var/www/html/wp-content
       - ./xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini 
       - ./logs:/var/log
-    ports:
-      - 8080:80
-
