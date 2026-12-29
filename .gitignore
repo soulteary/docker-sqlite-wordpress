@@ -2,3 +2,5 @@ wordpress
 .env
 vendor
 composer.lock
+logs
+app
