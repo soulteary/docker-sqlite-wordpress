@@ -1,0 +1,8 @@
+{
+    "name": "sbw/docker-sqlite-wordpress-xdebug",
+    "description": "Dev tooling (WordPress stubs for IDE)",
+    "type": "project",
+    "require-dev": {
+        "php-stubs/wordpress-stubs": "^7.2"
+    }
+}

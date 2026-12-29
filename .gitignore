@@ -1,2 +1,4 @@
 wordpress
 .env
+vendor
+composer.lock
