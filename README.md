@@ -15,20 +15,19 @@ WordPress with SQLite, ready to use out of the box.
 - GHCR Page: https://github.com/soulteary/docker-sqlite-wordpress/pkgs/container/sqlite-wordpress
 - Uses the upstream PHP MySQL parser on all supported architectures.
 
-<!-- release-availability: published -->
-> **Available now:** `soulteary/sqlite-wordpress:2026.12.26-r2` fixes the first
-> migration of `.ht.sqlite.php` databases. It bundles WordPress 7.1.5 and
-> PHP 8.5.13/Apache with SQLite Database Integration 3.2.1 on 64-bit PHP
-> and 3.1.3 on 32-bit ARM. Back up the full site and active SQLite directory,
-> including `db-path.php` and WAL/SHM files, before recreating the container.
-> See [the changelog](CHANGELOG.md) for upgrade and rollback details.
+<!-- release-availability: pending -->
+> **Next release** `soulteary/sqlite-wordpress:2027.01.01-r1` bundles WordPress 7.2.0
+> on PHP 8.5/Apache. SQLite Database Integration stays at 3.2.1 on 64-bit PHP
+> and 3.1.3 on 32-bit ARM. Use `docker compose up -d --build` to test this
+> source locally. The pull examples below use the last published image until
+> the new image is verified in both registries. See [the changelog](CHANGELOG.md).
 
 > **Upgrading a legacy site?** If you have `.ht.sqlite.php`, read the
 > [legacy database warning](#legacy-database-check) before starting this image.
 
 ## MySQL Parser
 
-The image bundles WordPress `7.1.5` on PHP 8.5/Apache and uses the PHP parser
+The image bundles WordPress `7.2.0` on PHP 8.5/Apache and uses the PHP parser
 on all five platforms. The native Rust extension was removed upstream in 3.1.2.
 
 | Linux platform | SQLite Database Integration |
@@ -639,8 +638,8 @@ local archive. The standard `Core_Upgrader` still performs the update and its
 normal checks; `wp-content` is never included in the archive.
 
 Stable versions that differ only by trailing
-zero components are treated as equivalent. For the 7.1.5 image, an offer for `7.1.5` resolves to
-`/usr/src/wordpress-upgrades/wordpress-7.1.5-no-content.zip`. Pre-release and
+zero components are treated as equivalent. For the 7.2.0 image, an offer for `7.2.0` resolves to
+`/usr/src/wordpress-upgrades/wordpress-7.2.0-no-content.zip`. Pre-release and
 non-numeric version offers are never redirected to a local package.
 
 After changing the image, back up the full site and database, recreate the

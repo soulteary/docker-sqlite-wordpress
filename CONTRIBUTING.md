@@ -104,8 +104,8 @@ documentation check alone, run `bash tests/test-documentation.sh`.
 set -e
 for test_file in tests/test-*.sh; do bash "$test_file"; done
 for test_file in tests/test-*.php; do php "$test_file"; done
-go install github.com/soulteary/ci-recipes/cmd/ci-recipes@83ccd6f83d7e7ef40f5d6faf2e11960f1de74a78
-ci-recipes docker-sqlite-wordpress validate-release 2026.12.26-r2
+go install github.com/soulteary/ci-recipes/cmd/ci-recipes@47a9593e7a209aca63dd813644c384b1414bf074
+ci-recipes docker-sqlite-wordpress validate-release 2027.01.01-r1
 ```
 
 To reproduce the remaining lint and configuration checks:

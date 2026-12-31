@@ -1,9 +1,9 @@
 # plugin: https://github.com/WordPress/sqlite-database-integration
-ARG IMAGE_VERSION=2026.12.26-r2
+ARG IMAGE_VERSION=2027.01.01-r1
 ARG IMAGE_REVISION=unknown
-ARG WORDPRESS_VERSION=7.1.5
-# Official multi-architecture digest; its image configuration identifies PHP 8.5.13.
-ARG WORDPRESS_IMAGE=wordpress:7.1.5-php8.5-apache@sha256:d06359ad3dd77b89e3f49f4ab633222b5367a81d63d4bdf02013b94442147674
+ARG WORDPRESS_VERSION=7.2.0
+# Official multi-architecture digest for the PHP 8.5 Apache image.
+ARG WORDPRESS_IMAGE=wordpress:7.2.0-php8.5-apache@sha256:3c32072a5633d6bb7ecaa3ed81f55c340c591523ea72622e53a1c8ab9b4f0f07
 ARG SQLITE_DATABASE_INTEGRATION_VERSION=3.2.1
 ARG SQLITE_DATABASE_INTEGRATION_COMMIT=6f2eb496b557901d0da05dc8403e6a0e7fd3a944
 ARG SQLITE_DATABASE_INTEGRATION_32BIT_VERSION=3.1.3
@@ -92,8 +92,8 @@ LABEL org.opencontainers.image.authors="soulteary@gmail.com" \
       org.opencontainers.image.version="${IMAGE_VERSION}" \
       org.opencontainers.image.revision="${IMAGE_REVISION}" \
       org.opencontainers.image.licenses="Apache-2.0 AND GPL-2.0-or-later" \
-      org.opencontainers.image.base.name="docker.io/library/wordpress:7.1.5-php8.5-apache" \
-      org.opencontainers.image.base.digest="sha256:d06359ad3dd77b89e3f49f4ab633222b5367a81d63d4bdf02013b94442147674" \
+      org.opencontainers.image.base.name="docker.io/library/wordpress:7.2.0-php8.5-apache" \
+      org.opencontainers.image.base.digest="sha256:3c32072a5633d6bb7ecaa3ed81f55c340c591523ea72622e53a1c8ab9b4f0f07" \
       io.soulteary.wordpress.version="${WORDPRESS_VERSION}" \
       io.soulteary.sqlite-integration.version="${SQLITE_DATABASE_INTEGRATION_VERSION}"
 

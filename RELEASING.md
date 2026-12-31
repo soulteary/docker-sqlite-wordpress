@@ -39,8 +39,8 @@ tag protection remains the authoritative control.
    set -e
    for test_file in tests/test-*.sh; do bash "$test_file"; done
    for test_file in tests/test-*.php; do php "$test_file"; done
-   go install github.com/soulteary/ci-recipes/cmd/ci-recipes@83ccd6f83d7e7ef40f5d6faf2e11960f1de74a78
-   ci-recipes docker-sqlite-wordpress validate-release 2026.12.26-r2 --verify-upstream
+   go install github.com/soulteary/ci-recipes/cmd/ci-recipes@47a9593e7a209aca63dd813644c384b1414bf074
+   ci-recipes docker-sqlite-wordpress validate-release 2027.01.01-r1 --verify-upstream
    ```
 
 4. Let pull-request CI test amd64, native arm64, and the 32-bit ARM pure-PHP
@@ -56,7 +56,7 @@ Publish from the GitHub Releases page after the release pull request is merged
 and `main` CI succeeds:
 
 1. Open **Releases → Draft a new release**.
-2. Enter `2026.12.26-r2` in **Choose a tag**, choose **Create new tag**, and
+2. Enter `2027.01.01-r1` in **Choose a tag**, choose **Create new tag**, and
    target the current `main` branch.
 3. Generate and review the release notes, then select **Publish release**.
 
@@ -73,8 +73,8 @@ Manual dispatch remains the explicit operator path described below.
 The `Release` workflow builds each runtime platform once and publishes the same
 manifest digest to Docker Hub and GHCR under the immutable exact tag:
 
-- `soulteary/sqlite-wordpress:2026.12.26-r2`
-- `ghcr.io/soulteary/sqlite-wordpress:2026.12.26-r2`
+- `soulteary/sqlite-wordpress:2027.01.01-r1`
+- `ghcr.io/soulteary/sqlite-wordpress:2027.01.01-r1`
 
 BuildKit emits an SPDX SBOM and maximum-mode SLSA provenance for each platform.
 The merged index receives OCI version, source, revision, and license
@@ -135,7 +135,7 @@ manifest; an additional valid signature referrer does not change its digest.
 Set the exact tag once for all commands:
 
 ```bash
-release=2026.12.26-r2
+release=2027.01.01-r1
 ```
 
 1. With `origin` pointing to the release repository, fetch the remote tag
