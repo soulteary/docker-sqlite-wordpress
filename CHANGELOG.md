@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [2027.01.01-r1] - 2027-01-01
+
+### Changes
+
+- Upgrade WordPress to 7.2.0 on the official PHP 8.5 Apache image and refresh
+  the pinned multi-platform digest. Keep SQLite Database Integration 3.2.1 for
+  64-bit PHP and 3.1.3 for 32-bit ARM.
+- Refresh CI recipes and pin the Docker and signing Actions to verified
+  upstream commits. Validate the release with Go 1.27.5.
+
+### Upgrade and rollback
+
+Stop writes and back up the full site, active database directory and any
+external mounts, including db-path.php and WAL/SHM files. Keep a consistent
+copy of the old image and data before upgrading WordPress core. To roll back,
+restore the full matching snapshot with the previous image.
+
 ## [2026.12.26-r2] - 2026-12-26
 
 ### Fixed

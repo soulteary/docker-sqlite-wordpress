@@ -1,7 +1,7 @@
 services:
 
   wordpress:
-    image: soulteary/sqlite-wordpress:2026.12.26-r2
+    image: sqlite-wordpress:main
     build:
       context: .
     restart: always
