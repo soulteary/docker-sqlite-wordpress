@@ -1,0 +1,49 @@
+name: Xdebug
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/xdebug.yaml
+      - Dockerfile
+      - dev/xdebug/**
+      - docker-compose.yml
+      - docker-compose.xdebug.yml
+      - tests/test-xdebug-compose.php
+
+permissions:
+  contents: read
+
+jobs:
+  debug-image:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify the default image omits Xdebug
+        run: |
+          docker build -t soulteary/sqlite-wordpress:dev .
+          docker run --rm --network none --entrypoint php soulteary/sqlite-wordpress:dev \
+            -r 'exit(extension_loaded("xdebug") ? 1 : 0);'
+
+      - name: Build and verify the development service
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.xdebug.yml \
+            run --build --rm --no-deps -T wordpress php <<'PHP'
+          <?php
+          if (!extension_loaded('xdebug') || !in_array('debug', xdebug_info('mode'), true)
+              || ini_get('xdebug.start_with_request') !== 'trigger'
+              || ini_get('xdebug.client_host') !== 'host.docker.internal'
+              || ini_get('xdebug.client_port') !== '9003'
+              || ini_get('xdebug.discover_client_host')
+              || gethostbyname('host.docker.internal') === 'host.docker.internal') {
+              throw new RuntimeException('Expected trigger-based debugging on the host gateway');
+          }
+          printf("Xdebug %s on PHP %s (%s)\n", phpversion('xdebug'), PHP_VERSION, php_uname('m'));
+          PHP
