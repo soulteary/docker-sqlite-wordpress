@@ -26,6 +26,16 @@ For a live site, stop writes and back up the full site and active database
 directory, including `db-path.php`, WAL/SHM files and any external mounts.
 To roll back, restore the matching snapshot with the previous image.
 
+### Release status
+
+- Docker Hub and GHCR share the five-platform index
+  `sha256:548e869c65b3deb63593ce0355f046fc157515b27c1b6580b8af078f7fcca00e`.
+- [Release verification](https://github.com/soulteary/docker-sqlite-wordpress/actions/runs/53132348838)
+  checked both signatures and the SPDX SBOM and SLSA provenance for each platform.
+  [Alias promotion](https://github.com/soulteary/docker-sqlite-wordpress/actions/runs/53132817220)
+  updated `2027.01.01` and `latest` in both registries.
+- Image source [`d2a2923a4cbf`](https://github.com/soulteary/docker-sqlite-wordpress/commit/d2a2923a4cbfd0404c26dc29f6cd5f882d129bd6).
+
 ## [2027.01.01-r1] - 2027-01-01
 
 ### Changes
@@ -382,7 +392,7 @@ restore the full matching snapshot with the previous image.
 
 - This revision contains the SMTP, OwlMail, user password reset, page
   performance, and project-owned MU plugin metadata changes recorded in the
-  retained `2026.09.02-r1` source release below.
+  `2026.09.02-r1` entry below.
 
 ## [2026.09.02-r1] - 2026-09-02
 
@@ -486,7 +496,7 @@ restore the full matching snapshot with the previous image.
   GHCR indexes at
   `sha256:5b8f17f86f88887f0ad765030ee564317ba7ae3dde09b97685eaf230c696a18c`.
   Multi-platform provenance verification then failed before signing, so this
-  exact tag is retained for audit but must not be deployed or promoted.
+  image must not be deployed or promoted.
 
 ### Fixed
 
@@ -604,10 +614,10 @@ restore the full matching snapshot with the previous image.
 [2026.10.12-r1]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.09.10-r1...2026.10.12-r1
 [2026.09.10-r1]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.09.03-r1...2026.09.10-r1
 [2026.09.03-r1]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.09.02-r2...2026.09.03-r1
-[2026.09.02-r2]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.09.02-r1...2026.09.02-r2
-[2026.09.02-r1]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.09.01-r1...2026.09.02-r1
+[2026.09.02-r2]: https://github.com/soulteary/docker-sqlite-wordpress/compare/b9502b8cb5f9074a8fae34c04cd2dfc627c8b8da...2026.09.02-r2
+[2026.09.02-r1]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.09.01-r1...b9502b8cb5f9074a8fae34c04cd2dfc627c8b8da
 [2026.09.01-r1]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.08.31-r3...2026.09.01-r1
-[2026.08.31-r3]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.08.31-r2...2026.08.31-r3
-[2026.08.31-r2]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.08.31-r1...2026.08.31-r2
+[2026.08.31-r3]: https://github.com/soulteary/docker-sqlite-wordpress/compare/1be556287391546d3da62d780735b79fe9a9c40e...2026.08.31-r3
+[2026.08.31-r2]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.08.31-r1...1be556287391546d3da62d780735b79fe9a9c40e
 [2026.08.31-r1]: https://github.com/soulteary/docker-sqlite-wordpress/compare/7.1.0...2026.08.31-r1
 [7.1.0]: https://github.com/soulteary/docker-sqlite-wordpress/compare/7.0.2-plugin-v3.0.0-rc.8...7.1.0

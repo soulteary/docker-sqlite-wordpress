@@ -9,21 +9,17 @@ site and its SQLite database in a single mounted directory by default.
 [Quick start](#quick-start) · [Local debugging](#local-debugging-with-xdebug) ·
 [Upgrades and backups](#volume-and-upgrade-notes) · [Changelog](CHANGELOG.md)
 
-> **Published release** [`2027.01.01-r1`](https://github.com/soulteary/docker-sqlite-wordpress/releases/tag/2027.01.01-r1)
-> is available from Docker Hub and GHCR with the same five-platform index.
-> Both registries passed [signature, SBOM and provenance verification](https://github.com/soulteary/docker-sqlite-wordpress/actions/runs/53017867285).
-> Pin the index digest for reproducible deployments.
-> `sha256:ae48b4c1c37917b119c373d25852ee38d6645464d5cb57f3a75509e35b92701c`
+<!-- release-availability: published -->
+[**2027.01.01-r2**](https://github.com/soulteary/docker-sqlite-wordpress/releases/tag/2027.01.01-r2) adds an optional
+[local Xdebug setup](#local-debugging-with-xdebug). The published images omit
+Xdebug and keep WordPress 7.2.0, PHP 8.5/Apache and the SQLite drivers from
+`2027.01.01-r1`. Upgrading from that revision requires no database migration.
 
-Get the image from [Docker Hub](https://hub.docker.com/r/soulteary/sqlite-wordpress)
-or [GHCR](https://github.com/soulteary/docker-sqlite-wordpress/pkgs/container/sqlite-wordpress).
-
-<!-- release-availability: pending -->
-> **Next release** `soulteary/sqlite-wordpress:2027.01.01-r2` adds an optional
-> [Xdebug setup](#local-debugging-with-xdebug) to the repository. The published
-> images keep the same WordPress and SQLite versions and omit Xdebug.
-> Run `docker compose up -d --build` in a fresh checkout to test the candidate.
-> The examples below use the last verified release until both registries are ready.
+[Docker Hub](https://hub.docker.com/r/soulteary/sqlite-wordpress) and
+[GHCR](https://github.com/soulteary/docker-sqlite-wordpress/pkgs/container/sqlite-wordpress) serve the same
+[five-platform index](https://github.com/soulteary/docker-sqlite-wordpress/actions/runs/53132348838) with verified signatures,
+SBOMs and build provenance. To pin that index, use
+`soulteary/sqlite-wordpress@sha256:548e869c65b3deb63593ce0355f046fc157515b27c1b6580b8af078f7fcca00e`.
 
 > **Upgrading a legacy site?** If you have `.ht.sqlite.php`, read the
 > [legacy database warning](#legacy-database-check) before starting this image.
@@ -42,11 +38,11 @@ to try the latest verified build.
 # Docker Hub: use latest
 docker pull soulteary/sqlite-wordpress
 # Docker Hub: use an immutable release
-docker pull soulteary/sqlite-wordpress:2027.01.01-r1
+docker pull soulteary/sqlite-wordpress:2027.01.01-r2
 # GHCR: use latest
 docker pull ghcr.io/soulteary/sqlite-wordpress:latest
 # GHCR: use an immutable release
-docker pull ghcr.io/soulteary/sqlite-wordpress:2027.01.01-r1
+docker pull ghcr.io/soulteary/sqlite-wordpress:2027.01.01-r2
 ```
 
 Run the published image on the loopback interface at port `8080`.
@@ -54,7 +50,7 @@ Run the published image on the loopback interface at port `8080`.
 ```bash
 docker run --rm -it -p 127.0.0.1:8080:80 \
   -v "$(pwd)/wordpress:/var/www/html" \
-  soulteary/sqlite-wordpress:2027.01.01-r1
+  soulteary/sqlite-wordpress:2027.01.01-r2
 ```
 
 For Docker Compose, use the following service definition.
@@ -63,7 +59,7 @@ For Docker Compose, use the following service definition.
 services:
 
   wordpress:
-    image: soulteary/sqlite-wordpress:2027.01.01-r1
+    image: soulteary/sqlite-wordpress:2027.01.01-r2
     restart: always
     ports:
       # Safe local default. Change this only when intentionally publishing the
@@ -90,7 +86,7 @@ Use a disposable site, since the overlay shares the checkout's entire
 ```bash
 git clone https://github.com/soulteary/docker-sqlite-wordpress.git
 cd docker-sqlite-wordpress
-SQLITE_WORDPRESS_BASE_IMAGE=soulteary/sqlite-wordpress:2027.01.01-r1 \
+SQLITE_WORDPRESS_BASE_IMAGE=soulteary/sqlite-wordpress:2027.01.01-r2 \
   docker compose -f docker-compose.yml -f docker-compose.xdebug.yml up -d --build
 ```
 
@@ -419,7 +415,7 @@ chmod 600 secrets/site-url-update-token
 services:
 
   wordpress:
-    image: soulteary/sqlite-wordpress:2027.01.01-r1
+    image: soulteary/sqlite-wordpress:2027.01.01-r2
     ports:
       - 127.0.0.1:8080:80
     environment:
@@ -449,7 +445,7 @@ export WORDPRESS_SITE_URL_UPDATE_PASSWORD="$(openssl rand -base64 24)"
 services:
 
   wordpress:
-    image: soulteary/sqlite-wordpress:2027.01.01-r1
+    image: soulteary/sqlite-wordpress:2027.01.01-r2
     ports:
       - 127.0.0.1:8080:80
     environment:
@@ -477,7 +473,7 @@ docker run --rm -it \
   --volume "$(pwd)/secrets/site-url-update-token:/run/secrets/site-url-update-token:ro" \
   --env WORDPRESS_SITE_URL_UPDATE_TOOL_ENABLED=true \
   --env WORDPRESS_SITE_URL_UPDATE_TOKEN_FILE=/run/secrets/site-url-update-token \
-  soulteary/sqlite-wordpress:2027.01.01-r1
+  soulteary/sqlite-wordpress:2027.01.01-r2
 ```
 
 For PASSWORD, export a fresh value and pass only the variable name so the shell
@@ -491,7 +487,7 @@ docker run --rm -it \
   --volume "$(pwd)/wordpress:/var/www/html" \
   --env WORDPRESS_SITE_URL_UPDATE_TOOL_ENABLED=true \
   --env WORDPRESS_SITE_URL_UPDATE_PASSWORD \
-  soulteary/sqlite-wordpress:2027.01.01-r1
+  soulteary/sqlite-wordpress:2027.01.01-r2
 ```
 
 After the update, stop this temporary container and start the normal deployment
@@ -720,7 +716,7 @@ docker run --rm --user 0:0 \
   --mount type=bind,source="$(pwd)/wordpress",target=/source,readonly \
   --mount type=bind,source="$(pwd)/backups",target=/backup \
   --env "BACKUP_NAME=${backup_name}" \
-  soulteary/sqlite-wordpress:2027.01.01-r1 \
+  soulteary/sqlite-wordpress:2027.01.01-r2 \
   -Eeuo pipefail -c '
     [[ -n "${BACKUP_NAME}" && "${BACKUP_NAME}" != */* ]]
     archive="/backup/${BACKUP_NAME}"
@@ -755,7 +751,7 @@ docker run --rm --user 0:0 \
   --mount "type=volume,source=${wordpress_volume},target=/source,readonly" \
   --mount type=bind,source="$(pwd)/backups",target=/backup \
   --env "BACKUP_NAME=${backup_name}" \
-  soulteary/sqlite-wordpress:2027.01.01-r1 \
+  soulteary/sqlite-wordpress:2027.01.01-r2 \
   -Eeuo pipefail -c '
     [[ -n "${BACKUP_NAME}" && "${BACKUP_NAME}" != */* ]]
     archive="/backup/${BACKUP_NAME}"
@@ -788,7 +784,7 @@ docker run --rm --user 0:0 \
   --mount type=bind,source="$(pwd)/wordpress",target=/source \
   --mount type=bind,source="$(pwd)/backups",target=/backup,readonly \
   --env "BACKUP_NAME=${backup_name}" \
-  soulteary/sqlite-wordpress:2027.01.01-r1 \
+  soulteary/sqlite-wordpress:2027.01.01-r2 \
   -Eeuo pipefail -c '
     [[ -n "${BACKUP_NAME}" && "${BACKUP_NAME}" != */* ]]
     archive="/backup/${BACKUP_NAME}"
@@ -826,7 +822,7 @@ docker run --rm --user 0:0 \
   --mount "type=volume,source=${wordpress_volume},target=/source" \
   --mount type=bind,source="$(pwd)/backups",target=/backup,readonly \
   --env "BACKUP_NAME=${backup_name}" \
-  soulteary/sqlite-wordpress:2027.01.01-r1 \
+  soulteary/sqlite-wordpress:2027.01.01-r2 \
   -Eeuo pipefail -c '
     [[ -n "${BACKUP_NAME}" && "${BACKUP_NAME}" != */* ]]
     archive="/backup/${BACKUP_NAME}"
