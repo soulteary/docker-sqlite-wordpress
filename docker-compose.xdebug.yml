@@ -1,0 +1,11 @@
+services:
+  wordpress:
+    # Do not overwrite the published image tag when Compose builds this service.
+    image: sqlite-wordpress-local:xdebug
+    pull_policy: build
+    build:
+      context: ./dev/xdebug
+      args:
+        SQLITE_WORDPRESS_BASE_IMAGE: "${SQLITE_WORDPRESS_BASE_IMAGE:-soulteary/sqlite-wordpress:dev}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

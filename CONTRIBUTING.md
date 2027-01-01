@@ -10,6 +10,7 @@ Before contributing, please read this guide along with the [Code of Conduct](./C
 - [Before You Start](#before-you-start)
 - [Local Development Environment](#local-development-environment)
 - [Building and Verifying the Image](#building-and-verifying-the-image)
+  - [Optional local debugging with Xdebug](#optional-local-debugging-with-xdebug)
   - [Repository Tests](#repository-tests)
 - [Reporting Issues](#reporting-issues)
 - [Submitting a Pull Request](#submitting-a-pull-request)
@@ -91,14 +92,72 @@ docker buildx build \
 Use `--push` with an authorized test registry only when remote publication is
 intentional. Never push a release tag from a contributor build.
 
+### Optional local debugging with Xdebug
+
+The Xdebug workflow checks this overlay on Linux amd64 and arm64.
+Use a disposable development checkout with its own `./wordpress` directory.
+The overlay uses this checkout's full site, including its SQLite database.
+Do not point it at a live site. The default image does not include Xdebug.
+
+Use the [local single-arch build](#local-single-arch-build) above with a builder
+that can see `soulteary/sqlite-wordpress:dev`. Stop the standalone container
+before starting Compose on port 8080. If you prefer the published image,
+skip the local build and set the base from the release in Compose.
+
+```bash
+# Optional, only when Compose references a published release.
+SQLITE_WORDPRESS_BASE_IMAGE="$(docker compose -f docker-compose.yml config --images wordpress)"
+export SQLITE_WORDPRESS_BASE_IMAGE
+```
+
+Start the development service with the overlay explicitly enabled.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.xdebug.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.xdebug.yml exec wordpress php --ri xdebug
+```
+
+Finish the WordPress setup first. Have your IDE listen on TCP 9003 and map
+`/var/www/html` to the checkout's `wordpress` directory. For VS Code with
+PHP Debug, add this entry to the `configurations` array in your local launch file.
+
+```json
+{
+  "name": "Listen for Xdebug",
+  "type": "php",
+  "request": "launch",
+  "port": 9003,
+  "pathMappings": { "/var/www/html": "${workspaceFolder}/wordpress" }
+}
+```
+
+Set a breakpoint in `wordpress/index.php`. Open `http://127.0.0.1:8080/`
+without a debug cookie, then add `?XDEBUG_TRIGGER=1`. Only the second request
+should stop. Xdebug connects from the container to `host.docker.internal`.
+No port 9003 needs to be published. If the IDE misses the request, check that
+the host gateway can reach the listener and that the path mapping matches.
+
+Use the same development checkout to return to the default service. If you
+used a different base version, stop the development service and use a fresh
+checkout for that version to avoid downgrading a site in place.
+
+```bash
+unset SQLITE_WORDPRESS_BASE_IMAGE
+docker compose -f docker-compose.yml up -d --force-recreate
+docker compose -f docker-compose.yml exec wordpress php -m
+```
+
+Check that the site still opens and that the module list omits Xdebug.
+
 ### Repository Tests
 
 Run the fast test set below before opening a pull request. Use Linux with
 Bash 4+ and GNU coreutils for the shell checks, matching CI. The default macOS
 Bash and BSD utilities are insufficient (`mapfile`, case conversion, and GNU
 `chmod` options are used); on macOS, run these checks in a Linux development
-environment. PHP checks require the PHP CLI with PDO SQLite. For a quick
-documentation check alone, run `bash tests/test-documentation.sh`.
+environment. PHP checks require the PHP CLI with PDO SQLite. The Xdebug
+overlay test uses Docker Compose v2 or later to render both configurations
+offline. For a quick documentation check alone, run `bash tests/test-documentation.sh`.
 
 ```bash
 set -e

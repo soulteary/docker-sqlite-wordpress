@@ -123,6 +123,8 @@ then use a browser to access `localhost:8080`.
 
 Use the quick 1-minute initial installation, enjoy.
 
+For local PHP breakpoints, see [Optional local debugging with Xdebug](CONTRIBUTING.md#optional-local-debugging-with-xdebug).
+
 ## PHP Upload Limits
 
 The image sets `upload_max_filesize=32M` and `post_max_size=40M`. On a default
