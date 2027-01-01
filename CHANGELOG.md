@@ -2,6 +2,30 @@
 
 ## [Unreleased]
 
+## [2027.01.01-r2] - 2027-01-01
+
+### Local development
+
+- Add an optional Xdebug 3.5.3 Compose overlay for PHP breakpoints. Thanks to
+  [@kingma-sbw](https://github.com/kingma-sbw) for the proposal in
+  [#70](https://github.com/soulteary/docker-sqlite-wordpress/pull/70).
+  [#73](https://github.com/soulteary/docker-sqlite-wordpress/pull/73) builds a
+  separate local image, verifies the Xdebug download and tests the overlay
+  on Linux amd64 and arm64.
+- Trigger a debugging session with `?XDEBUG_TRIGGER=1`. The IDE listens on
+  port 9003. Switching modes preserves the full `./wordpress` mount.
+  See the [setup guide](https://github.com/soulteary/docker-sqlite-wordpress/blob/2027.01.01-r2/CONTRIBUTING.md#optional-local-debugging-with-xdebug).
+
+### Compatibility and upgrades
+
+The published images omit Xdebug. WordPress 7.2.0, PHP 8.5/Apache and SQLite
+Database Integration 3.2.1 on 64-bit PHP and 3.1.3 on 32-bit ARM are unchanged
+from `2027.01.01-r1`. This revision requires no database migration from r1.
+
+For a live site, stop writes and back up the full site and active database
+directory, including `db-path.php`, WAL/SHM files and any external mounts.
+To roll back, restore the matching snapshot with the previous image.
+
 ## [2027.01.01-r1] - 2027-01-01
 
 ### Changes
@@ -18,6 +42,16 @@ Stop writes and back up the full site, active database directory and any
 external mounts, including db-path.php and WAL/SHM files. Keep a consistent
 copy of the old image and data before upgrading WordPress core. To roll back,
 restore the full matching snapshot with the previous image.
+
+### Release status
+
+- Docker Hub and GHCR share the five-platform index
+  `sha256:ae48b4c1c37917b119c373d25852ee38d6645464d5cb57f3a75509e35b92701c`.
+- [Release verification](https://github.com/soulteary/docker-sqlite-wordpress/actions/runs/53017867285)
+  checked the signatures, SBOM and provenance.
+  [Alias promotion](https://github.com/soulteary/docker-sqlite-wordpress/actions/runs/53018461505)
+  updated the date and `latest` tags at publication.
+- Image source [`f24bcea9f0fe`](https://github.com/soulteary/docker-sqlite-wordpress/commit/f24bcea9f0fe9e0114b21977c81016852556006a).
 
 ## [2026.12.26-r2] - 2026-12-26
 
@@ -556,7 +590,14 @@ restore the full matching snapshot with the previous image.
 - SQLite Database Integration 3.0.0 uses WAL journaling by default; keep the database, `-wal`, and `-shm` files on the same persistent volume.
 - The native `wp_mysql_parser` extension is built for amd64 and arm64. Other published platforms use the integration's pure-PHP parser fallback.
 
-[Unreleased]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.11.03-r1...HEAD
+[Unreleased]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2027.01.01-r2...HEAD
+[2027.01.01-r2]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2027.01.01-r1...2027.01.01-r2
+[2027.01.01-r1]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.12.26-r2...2027.01.01-r1
+[2026.12.26-r2]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.12.26-r1...2026.12.26-r2
+[2026.12.26-r1]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.11.26-r1...2026.12.26-r1
+[2026.11.26-r1]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.11.19-r1...2026.11.26-r1
+[2026.11.19-r1]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.11.11-r1...2026.11.19-r1
+[2026.11.11-r1]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.11.03-r1...2026.11.11-r1
 [2026.11.03-r1]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.10.29-r1...2026.11.03-r1
 [2026.10.29-r1]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.10.22-r1...2026.10.29-r1
 [2026.10.22-r1]: https://github.com/soulteary/docker-sqlite-wordpress/compare/2026.10.12-r1...2026.10.22-r1
