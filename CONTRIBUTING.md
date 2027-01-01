@@ -99,23 +99,29 @@ Use a disposable development checkout with its own `./wordpress` directory.
 The overlay uses this checkout's full site, including its SQLite database.
 Do not point it at a live site. The default image does not include Xdebug.
 
-Use the [local single-arch build](#local-single-arch-build) above with a builder
-that can see `soulteary/sqlite-wordpress:dev`. Stop the standalone container
-before starting Compose on port 8080. If you prefer the published image,
-skip the local build and set the base from the release in Compose.
+Choose a base image before you start. Stop any other container using port 8080.
+
+- **Published image** — follow the [README example](README.md#local-debugging-with-xdebug)
+  to select an exact release with `SQLITE_WORDPRESS_BASE_IMAGE`. This also works
+  in a source archive whose Compose file points to `sqlite-wordpress:main`.
+- **Local changes** — complete the [local single-arch build](#local-single-arch-build)
+  and stop the standalone container. Use a builder that can see the loaded
+  `soulteary/sqlite-wordpress:dev` image. From the checkout root, run the following.
 
 ```bash
-# Optional, only when Compose references a published release.
-SQLITE_WORDPRESS_BASE_IMAGE="$(docker compose -f docker-compose.yml config --images wordpress)"
-export SQLITE_WORDPRESS_BASE_IMAGE
+unset SQLITE_WORDPRESS_BASE_IMAGE
+docker compose -f docker-compose.yml -f docker-compose.xdebug.yml up -d --build
 ```
 
-Start the development service with the overlay explicitly enabled.
+Check the running development service from either setup.
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.xdebug.yml up -d --build
 docker compose -f docker-compose.yml -f docker-compose.xdebug.yml exec wordpress php --ri xdebug
 ```
+
+Expect Xdebug 3.5.3 with `xdebug.mode=debug` and `xdebug.start_with_request=trigger`.
+The [development Dockerfile](dev/xdebug/Dockerfile) verifies the source
+archive's SHA-256 before installing the extension.
 
 Finish the WordPress setup first. Have your IDE listen on TCP 9003 and map
 `/var/www/html` to the checkout's `wordpress` directory. For VS Code with
@@ -137,17 +143,23 @@ should stop. Xdebug connects from the container to `host.docker.internal`.
 No port 9003 needs to be published. If the IDE misses the request, check that
 the host gateway can reach the listener and that the path mapping matches.
 
-Use the same development checkout to return to the default service. If you
-used a different base version, stop the development service and use a fresh
-checkout for that version to avoid downgrading a site in place.
+To stop the development service while keeping the site, run
 
 ```bash
-unset SQLITE_WORDPRESS_BASE_IMAGE
-docker compose -f docker-compose.yml up -d --force-recreate
+docker compose -f docker-compose.yml -f docker-compose.xdebug.yml down
+```
+
+Before reusing this checkout, run `docker compose -f docker-compose.yml config --images wordpress`.
+If the result matches the base you used for debugging, switch back with
+
+```bash
+docker compose -f docker-compose.yml up -d
 docker compose -f docker-compose.yml exec wordpress php -m
 ```
 
-Check that the site still opens and that the module list omits Xdebug.
+Check that the site still opens and the module list omits Xdebug. If the base
+versions differ, use a separate checkout or run your original base image
+against the development site to avoid an unintended upgrade or downgrade.
 
 ### Repository Tests
 
@@ -164,7 +176,7 @@ set -e
 for test_file in tests/test-*.sh; do bash "$test_file"; done
 for test_file in tests/test-*.php; do php "$test_file"; done
 go install github.com/soulteary/ci-recipes/cmd/ci-recipes@47a9593e7a209aca63dd813644c384b1414bf074
-ci-recipes docker-sqlite-wordpress validate-release 2027.01.01-r1
+ci-recipes docker-sqlite-wordpress validate-release 2027.01.01-r2
 ```
 
 To reproduce the remaining lint and configuration checks:

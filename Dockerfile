@@ -1,5 +1,5 @@
 # plugin: https://github.com/WordPress/sqlite-database-integration
-ARG IMAGE_VERSION=2027.01.01-r1
+ARG IMAGE_VERSION=2027.01.01-r2
 ARG IMAGE_REVISION=unknown
 ARG WORDPRESS_VERSION=7.2.0
 # Official multi-architecture digest for the PHP 8.5 Apache image.
